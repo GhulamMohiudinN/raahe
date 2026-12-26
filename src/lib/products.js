@@ -58,6 +58,8 @@ export async function fetchProducts() {
     .select("*")
     .order("created_at", { ascending: true })
     .order("id", { ascending: true })
+    // Fail fast so an unreachable database doesn't slow every page down.
+    .retry(false)
     .abortSignal(AbortSignal.timeout(6000));
 
   if (error) throw error;
