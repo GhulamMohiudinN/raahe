@@ -19,20 +19,18 @@ export default function AdminLoginPage() {
     if (isAuthenticated) router.replace("/admin/dashboard");
   }, [isAuthenticated, router]);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setSubmitting(true);
-    const success = login(form.email, form.password);
+    const success = await login(form.email, form.password);
+    setSubmitting(false);
 
-    setTimeout(() => {
-      setSubmitting(false);
-      if (success) {
-        toast.success("Welcome back, Admin");
-        router.replace("/admin/dashboard");
-      } else {
-        toast.error("Invalid email or password");
-      }
-    }, 500);
+    if (success) {
+      toast.success("Welcome back, Admin");
+      router.replace("/admin/dashboard");
+    } else {
+      toast.error("Invalid email or password");
+    }
   };
 
   return (

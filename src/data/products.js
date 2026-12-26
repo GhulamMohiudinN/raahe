@@ -1,5 +1,9 @@
 /**
- * RAAHE FRAGRANCES — product catalogue.
+ * RAAHE FRAGRANCES — built-in product catalogue.
+ *
+ * Products are managed from the admin dashboard and stored in Supabase (see
+ * supabase/products.sql). This list is only the fallback the shop shows when
+ * that table can't be reached.
  *
  * You only have 7 images available: 3 front shots, 3 back shots, and 1
  * hero/banner image. Drop them into /public/images using the exact file
@@ -77,10 +81,6 @@ export const bannerMobile = "/images/banner-mobile.png";
 export const ourStoryImage = "/images/home-story.jpeg";
 export const aboutImage = "/images/about-pic.jpeg";
 export const icon = "/images/icon.ico";
-
-export function getProductBySlug(slug) {
-  return products.find((p) => p.slug === slug);
-}
 
 export function formatPrice(price, currency = "PKR") {
   return `${currency} ${price.toLocaleString("en-PK")}`;

@@ -46,13 +46,19 @@ export default function ProductCard({ product }) {
           }`}
         />
 
-        <button
-          onClick={handleQuickAdd}
-          aria-label={`Quick add ${product.name} to cart`}
-          className="absolute bottom-4 right-4 flex h-11 w-11 translate-y-3 items-center justify-center rounded-full bg-teal text-cream opacity-0 shadow-soft transition-all duration-500 ease-luxury group-hover:translate-y-0 group-hover:opacity-100 hover:bg-teal-dark"
-        >
-          <HiOutlinePlus className="h-5 w-5" />
-        </button>
+        {product.soldOut ? (
+          <span className="absolute left-4 top-4 bg-teal-dark px-3 py-1.5 font-body text-[10px] uppercase tracking-widest2 text-cream">
+            Sold Out
+          </span>
+        ) : (
+          <button
+            onClick={handleQuickAdd}
+            aria-label={`Quick add ${product.name} to cart`}
+            className="absolute bottom-4 right-4 flex h-11 w-11 translate-y-3 items-center justify-center rounded-full bg-teal text-cream opacity-0 shadow-soft transition-all duration-500 ease-luxury group-hover:translate-y-0 group-hover:opacity-100 hover:bg-teal-dark"
+          >
+            <HiOutlinePlus className="h-5 w-5" />
+          </button>
+        )}
       </div>
 
       <div className="p-6">

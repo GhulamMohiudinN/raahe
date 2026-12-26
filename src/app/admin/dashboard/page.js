@@ -15,6 +15,7 @@ import { fetchContactMessages } from "@/lib/contactMessages";
 import { formatPrice } from "@/data/products";
 import { fetchAllReviews, deleteReview } from "@/lib/reviews";
 import { HiStar, HiOutlineStar, HiOutlineTrash } from "react-icons/hi";
+import ProductsManager from "@/components/admin/ProductsManager";
 
 const STATUS_OPTIONS = ["all", "pending", "processing", "fulfilled", "cancelled"];
 
@@ -24,6 +25,7 @@ export default function AdminDashboardPage() {
   const logout = useAdminStore((state) => state.logout);
 
   const [activeTab, setActiveTab] = useState("orders");
+  const [productsRefreshKey, setProductsRefreshKey] = useState(0);
 
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -199,6 +201,8 @@ export default function AdminDashboardPage() {
                 ? "Orders Dashboard"
                 : activeTab === "messages"
                 ? "Contact Messages"
+                : activeTab === "products"
+                ? "Products"
                 : "Product Reviews"}
             </h1>
           </div>
@@ -209,6 +213,8 @@ export default function AdminDashboardPage() {
                   ? loadOrders()
                   : activeTab === "messages"
                   ? loadMessages()
+                  : activeTab === "products"
+                  ? setProductsRefreshKey((k) => k + 1)
                   : loadReviews()
               }
               className="flex items-center gap-2 border border-teal/20 px-4 py-2 font-body text-xs uppercase tracking-widest2 text-teal hover:bg-teal hover:text-cream"
@@ -226,16 +232,17 @@ export default function AdminDashboardPage() {
           </div>
         </div>
 
-        <div className="mt-8 flex gap-2 border-b border-teal/10">
+        <div className="mt-8 flex flex-wrap gap-x-2 border-b border-teal/10">
           {[
             { key: "orders", label: `Orders (${orders.length})` },
+            { key: "products", label: "Products" },
             { key: "messages", label: `Messages (${messages.length})` },
             { key: "reviews", label: `Reviews (${reviews.length})` },
           ].map((tab) => (
             <button
               key={tab.key}
               onClick={() => setActiveTab(tab.key)}
-              className={`px-5 py-3 font-body text-xs uppercase tracking-widest2 transition-colors ${activeTab === tab.key
+              className={`whitespace-nowrap px-5 py-3 font-body text-xs uppercase tracking-widest2 transition-colors ${activeTab === tab.key
                   ? "border-b-2 border-teal text-teal-dark"
                   : "text-ink/40 hover:text-teal"
                 }`}
@@ -397,6 +404,10 @@ export default function AdminDashboardPage() {
               )}
             </div>
           </>
+        )}
+
+        {activeTab === "products" && (
+          <ProductsManager refreshKey={productsRefreshKey} />
         )}
 
         {activeTab === "messages" && (
