@@ -3,9 +3,8 @@
 import { useEffect, useState } from "react";
 import { HiStar, HiOutlineStar } from "react-icons/hi";
 import { fetchAllReviews } from "@/lib/reviews";
-import { products } from "@/data/products";
 
-export default function OverallReviews() {
+export default function OverallReviews({ products }) {
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);

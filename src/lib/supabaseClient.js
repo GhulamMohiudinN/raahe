@@ -14,5 +14,12 @@ if (!supabaseUrl || !supabaseAnonKey) {
 
 export const supabase = createClient(
   supabaseUrl || "https://placeholder.supabase.co",
-  supabaseAnonKey || "placeholder-anon-key"
+  supabaseAnonKey || "placeholder-anon-key",
+  {
+    global: {
+      // Next.js caches server-side GET requests indefinitely by default, which
+      // would hide product changes made in the admin dashboard.
+      fetch: (input, init) => fetch(input, { ...init, cache: "no-store" }),
+    },
+  }
 );

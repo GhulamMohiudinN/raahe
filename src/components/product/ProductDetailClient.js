@@ -7,15 +7,13 @@ import { HiOutlineShoppingBag, HiChevronRight } from "react-icons/hi";
 import ImageGallery from "@/components/product/ImageGallery";
 import QuantitySelector from "@/components/product/QuantitySelector";
 import ProductCard from "@/components/products/ProductCard";
-import { formatPrice, products } from "@/data/products";
+import { formatPrice } from "@/data/products";
 import { useCartStore } from "@/store/useCartStore";
 import ReviewsSection from "@/components/product/ReviewsSection";
 
-export default function ProductDetailClient({ product }) {
+export default function ProductDetailClient({ product, relatedProducts }) {
   const [quantity, setQuantity] = useState(1);
   const addItem = useCartStore((state) => state.addItem);
-
-  const relatedProducts = products.filter((p) => p.id !== product.id);
 
   const handleAddToCart = () => {
     addItem(product, quantity);
@@ -63,17 +61,23 @@ export default function ProductDetailClient({ product }) {
               <NoteColumn label="Base" notes={product.notes.base} />
             </div>
 
-            <div className="mt-8 flex flex-wrap items-center gap-5">
-              <QuantitySelector
-                quantity={quantity}
-                onIncrease={() => setQuantity((q) => q + 1)}
-                onDecrease={() => setQuantity((q) => Math.max(1, q - 1))}
-              />
-              <button onClick={handleAddToCart} className="btn-primary flex-1 sm:flex-none">
-                <HiOutlineShoppingBag className="h-4 w-4" />
-                Add to Cart
-              </button>
-            </div>
+            {product.soldOut ? (
+              <p className="mt-8 border border-teal/20 bg-cream-dark px-8 py-4 text-center font-body text-xs uppercase tracking-widest2 text-teal-dark">
+                Sold Out
+              </p>
+            ) : (
+              <div className="mt-8 flex flex-wrap items-center gap-5">
+                <QuantitySelector
+                  quantity={quantity}
+                  onIncrease={() => setQuantity((q) => q + 1)}
+                  onDecrease={() => setQuantity((q) => Math.max(1, q - 1))}
+                />
+                <button onClick={handleAddToCart} className="btn-primary flex-1 sm:flex-none">
+                  <HiOutlineShoppingBag className="h-4 w-4" />
+                  Add to Cart
+                </button>
+              </div>
+            )}
 
             {/* <div className="mt-10 space-y-2 font-body text-xs text-ink/50">
               <p>Free nationwide delivery on orders over PKR 15,000</p>
@@ -82,18 +86,20 @@ export default function ProductDetailClient({ product }) {
           </div>
         </div>
 
-        <div className="mt-28">
-          <p className="eyebrow mb-4">You May Also Like</p>
-          <h2 className="heading-serif mb-10 text-3xl sm:text-4xl">
-            Complete the Collection
-          </h2>
-          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
-            {relatedProducts.map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
+        {relatedProducts.length > 0 && (
+          <div className="mt-28">
+            <p className="eyebrow mb-4">You May Also Like</p>
+            <h2 className="heading-serif mb-10 text-3xl sm:text-4xl">
+              Complete the Collection
+            </h2>
+            <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
+              {relatedProducts.map((p) => (
+                <ProductCard key={p.id} product={p} />
+              ))}
+            </div>
           </div>
-        </div>
-         <ReviewsSection productSlug={product.slug} />
+        )}
+        <ReviewsSection productSlug={product.slug} />
       </div>
     </div>
   );

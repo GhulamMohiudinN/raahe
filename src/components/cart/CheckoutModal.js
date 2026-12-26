@@ -7,12 +7,14 @@ import { HiX } from "react-icons/hi";
 import { formatPrice } from "@/data/products";
 import { useCartStore } from "@/store/useCartStore";
 import { createOrder } from "@/lib/orders";
+import { fetchProducts } from "@/lib/products";
 
 const initialForm = { fullName: "", email: "", phone: "", address: "" };
 
 export default function CheckoutModal({ open, onClose }) {
   const items = useCartStore((state) => state.items);
   const clearCart = useCartStore((state) => state.clearCart);
+  const syncWithProducts = useCartStore((state) => state.syncWithProducts);
   const totalPrice = useCartStore((state) => state.totalPrice());
   const totalItems = useCartStore((state) => state.totalItems());
 
@@ -50,6 +52,31 @@ export default function CheckoutModal({ open, onClose }) {
 
     setSubmitting(true);
     try {
+      // If the catalogue can't be read, let the order itself decide.
+      const latest = await fetchProducts().catch(() => null);
+      const { removed, repriced } = latest
+        ? syncWithProducts(latest)
+        : { removed: [], repriced: [] };
+
+      if (removed.length > 0 || repriced.length > 0) {
+        if (removed.length === items.length) onClose();
+        await Swal.fire({
+          title: "Your Cart Was Updated",
+          text: [
+            removed.length > 0 && `No longer available: ${removed.join(", ")}.`,
+            repriced.length > 0 && `Price changed: ${repriced.join(", ")}.`,
+            "Please review your cart before ordering.",
+          ]
+            .filter(Boolean)
+            .join(" "),
+          icon: "info",
+          confirmButtonColor: "#014958",
+          background: "#F7F2EA",
+          color: "#0E1512",
+        });
+        return;
+      }
+
       await createOrder({
         customer_name: form.fullName,
         email: form.email,

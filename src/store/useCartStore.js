@@ -61,6 +61,31 @@ export const useCartStore = create(
         });
       },
 
+      // Matches the cart to the current catalogue: drops products that were
+      // deleted or sold out and applies new prices. Returns what changed.
+      syncWithProducts: (products) => {
+        const removed = [];
+        const repriced = [];
+        const items = get().items.flatMap((item) => {
+          const product = products.find((p) => p.id === item.id);
+          if (!product || product.soldOut) {
+            removed.push(item.name);
+            return [];
+          }
+          if (product.price !== item.price) repriced.push(product.name);
+          return [
+            {
+              ...item,
+              name: product.name,
+              price: product.price,
+              image: product.images.front,
+            },
+          ];
+        });
+        set({ items });
+        return { removed, repriced };
+      },
+
       clearCart: () => set({ items: [] }),
 
       totalItems: () =>

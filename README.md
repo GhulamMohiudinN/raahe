@@ -112,6 +112,14 @@ The site runs at `http://localhost:3000`.
 
 This is a frontend-only credential check (see `src/store/useAdminStore.js`) intended for a simple, self-contained admin panel. It is **not** secure authentication — anyone who reads the client bundle can see the hardcoded credentials. Swap in Supabase Auth (email/password or magic link) before using this in production with real customer data.
 
+### Managing products
+
+The **Products** tab lets you add, edit and delete products, upload photos, mark products as sold out, and choose which appear on the home page. Setup:
+
+1. In Supabase, open **Authentication → Users → Add user** and create `raahefragrances@gmail.com` with a new strong password and **Auto Confirm User** ticked.
+2. Run `supabase/products.sql` in the SQL Editor. It creates the `products` table, the photo bucket and the admin-only permissions, and adds the three existing fragrances.
+3. Sign in at `/admin` with that email and new password. The built-in login still opens the dashboard, but products are read-only with it.
+
 ---
 
 ## 5. Replacing the Placeholder Images
@@ -125,7 +133,7 @@ This is a frontend-only credential check (see `src/store/useAdminStore.js`) inte
 | `perfume-2-front.jpg` / `perfume-2-back.jpg` | Velvet Santal |
 | `perfume-3-front.jpg` / `perfume-3-back.jpg` | Golden Neroli |
 
-To rename products, edit `src/data/products.js`.
+Products are managed in the admin dashboard (see below). `src/data/products.js` is only the fallback catalogue shown when the database is unreachable.
 
 ---
 
